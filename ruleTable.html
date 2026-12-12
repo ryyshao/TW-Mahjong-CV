@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Client-Side Editable Table (CSV)</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 760px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    .controls {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+    }
+    input, button {
+      padding: 0.45rem 0.7rem;
+      font-size: 0.95rem;
+    }
+    input[type="search"] {
+      flex: 1;
+      min-width: 180px;
+    }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: #555;
+      margin-bottom: 0.5rem;
+    }
+    .io-buttons {
+      display: flex;
+      gap: 0.4rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+    }
+    th {
+      background: #f4f4f4;
+      cursor: pointer;
+      user-select: none;
+    }
+    th:hover {
+      background: #e9e9e9;
+    }
+    td.editable {
+      cursor: pointer;
+    }
+    td.editable:hover {
+      background: #f9fbff;
+    }
+    td input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0.25rem 0.4rem;
+      font: inherit;
+    }
+  </style>
+  <!--<script src="app.js" defer></script>-->
+</head>
+<body>
+
+  <div class="controls">
+    <input id="search" type="search" placeholder="Search id, name, or score..." />
+    <input id="newName" type="text" placeholder="Name" />
+    <input id="newNameC" type="text" placeholder="Chinese Name" />
+    <input id="newScore" type="number" placeholder="Score" style="width: 90px;" />
+    <button id="addBtn" disabled>Add</button>
+    <button id="resetBtn" title="Reset sample data">Reset</button>
+  </div>
+
+  <div class="meta">
+    <span id="metaCount"></span>
+    <div class="io-buttons">
+      <button id="exportBtn">Export CSV</button>
+      <button id="importBtn">Import CSV</button>
+      <input id="importFile" type="file" accept=".csv,text/csv" hidden />
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th data-col="id" style="width: 70px;">ID ▲</th>
+        <th data-col="name">Name</th>
+        <th data-col="chi_name">Chinese Name</th>
+        <th data-col="score" style="width: 110px;">Score</th>
+        <th style="cursor: default; width: 80px;">Action</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+
+
+</div>
+
+<script type="module" src="/src/ruleTable.js" defer></script>
+
+</body>
+
+<footer><div align="center"><a href="index.html">Go to Home Page</a></footer>
+</html>
+

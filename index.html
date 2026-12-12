@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mahjong cv and calculation</title>
+    <meta name="description" content="Scan the tiles and get the score.">  
+    <link rel="stylesheet" href="https://www.w3schools.com/w3css/5/w3.css">
+    <link rel="stylesheet" href="https://www.w3schools.com/lib/w3-theme-black.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+
+    <style>
+      .long-input {
+      width: 400px;       /* Fixed width */
+      max-width: 100%;    /* Prevents overflowing on small mobile screens */
+      padding: 8px 12px;  /* Adds comfortable inner spacing */
+      box-sizing: border-box;
+}
+    </style>
+  
+  </head>
+  <body>
+    <div id="app"></div>    
+    
+    <div class="w3-container" style="width:100%" align="center" >     
+        
+     <br><br>
+
+        <h2>Taiwan Mahjong</h2>
+        <h2>Computer Vision and Score Calculation</h2>
+        
+        <br>
+
+        <!-- split screen to left and right -->
+        <div class="w3-grid" style="grid-template-columns:repeat(2,auto)" align="center">
+
+          <!-- the left grid -->
+          <div>
+            <strong>Left (Shown) Tiles</strong><br><br>
+              
+            <!-- Image upload / mobile camera input -->
+            <input type="file" id="imageInput" accept="image/*" capture="environment"/> 
+            <br /><br />
+
+            <!-- Preview image passed into process-->
+            <img id="previewImage" style="max-width: 300px; display: none;" />
+            <br />
+            
+            <!-- Trigger button -->             
+            <button id="runBtn" disabled>Process Image</button>
+             or 
+            <!-- clear button -->
+             <button id="clearBtn" disabled>Clear File Input</button>
+
+            
+            <!-- Output display -->
+            <pre id="outputText">Upload an image to start...</pre>
+          
+            <div id="result" class="w3-container" align="center" >     
+              <canvas id="outputCanvas" style="max-width: 500px;">Result will be shown here.</canvas>
+            </div>
+
+            <div id = "editDiv" class="w3-container" align="center" style="display: none;">
+
+            <pre id="tiles1"></pre>   <!--- store the tiles identified -->
+            Something wrong?Edit the tiles in correct order:<br><input id="editTiles1" class="long-input" type="text" placeholder=""/>
+
+            </div>
+            
+            
+          </div>
+
+           <!-- the right grid -->          
+          <div><strong>Middle (Hidden) Tiles (last piece at the rightmost)</strong><br><br>
+          
+            <!-- Image upload / mobile camera input -->
+          <input type="file" id="imageInput2" accept="image/*" />
+          <br /><br />
+
+          <!-- Preview image passed into process-->
+          <img id="previewImage2" style="max-width: 300px; display: none;" />
+          <br />
+
+          <!-- Trigger button -->
+          <button id="runBtn2" disabled>Process Image</button>
+
+          <!-- Output display -->
+          <pre id="outputText2">Upload an image to start...</pre>
+        
+          <div id="result2" class="w3-container" align="center"  >     
+            <canvas id="outputCanvas2" style="max-width: 500px;">Result will be shown here.</canvas>
+          </div>
+
+           <div id = "editDiv2" class="w3-container" align="center" style="display: none;">
+
+            <pre id="tiles2"></pre>   <!--- store the tiles identified -->
+            Something wrong?Edit the tiles:<br><input id="editTiles2" class="long-input" type="text" placeholder=""/>
+
+            </div>
+
+        </div>
+
+      </div>
+
+    <!-- split screen end-->
+
+      
+      
+
+      
+
+      <div id="calculation" class="w3-container" align="center" style="display: none;" >
+        
+        Enter the seat number (1,2,3,or 4) : <input type="number" id="seatInput" min="1" max="4" value = "1" step="1"/>
+        Enter the round playing now (e,s,w,n): <input type="text" id="roundInput" maxlength="1" value = "e" pattern="[EeSsWwNn]" 
+          placeholder="(e,s,w,or n)" oninput="this.value = this.value.replace(/[^EeSsWwNn]/g, '').toLowerCase();"/>
+        <br>
+        <!-- Trigger button -->
+        <button id="calBtn" disabled>calculate score</button>
+
+        <!-- Output display -->
+        <pre id="outputScore"></pre>
+
+      </div>
+
+      <div>
+
+        <pre id="testLog"  style="display: none;"> </pre>
+      </div>
+      
+
+  </div>
+
+    <script type="module" src="/src/main.js"></script>
+
+
+  </body>
+
+  <footer class="w3-container" style="width:90%" align="center"><a href="ruleTable.html">Go to Rule Table Page</a></footer>
+</html>
+
