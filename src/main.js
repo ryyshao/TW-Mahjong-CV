@@ -229,7 +229,7 @@ async function runBrowserPipeline(source, class_names, section="r") {
     
   // 2. RUN ONNX INFERENCE IN BROWSER
   // Use 'webgpu' or 'webgl' for GPU acceleration, or 'wasm' for CPU
-  const session = await InferenceSession.create('/model/my_model.onnx', {
+  const session = await InferenceSession.create('./model/my_model.onnx', {
     executionProviders: ['wasm'] 
   });
 
