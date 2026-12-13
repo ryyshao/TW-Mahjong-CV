@@ -9,6 +9,7 @@ const runBtn = document.getElementById('runBtn');
 const outputText = document.getElementById('outputText');
 const canvas = document.getElementById('outputCanvas');
 const clearBtn = document.getElementById('clearBtn');
+const tbodyTiles1 = document.getElementById('tbodyTiles1');
 // right grid
 const imageInput2 = document.getElementById('imageInput2');
 const galleryInput2 = document.getElementById('galleryInput2');
@@ -16,6 +17,7 @@ const previewImage2 = document.getElementById('previewImage2');
 const runBtn2 = document.getElementById('runBtn2');
 const outputText2 = document.getElementById('outputText2');
 const canvas2 = document.getElementById('outputCanvas2');
+const tbodyTiles2 = document.getElementById('tbodyTiles2');
 // calculation 
 const calBtn = document.getElementById('calBtn');
 const editDiv = document.getElementById('editDiv');
@@ -28,6 +30,7 @@ const calDiv = document.getElementById('calculation');
 const outputScore = document.getElementById('outputScore');
 const seatInput = document.getElementById('seatInput');
 const roundInput = document.getElementById('roundInput');
+
 const tbody = document.getElementById('tbody');
 
 const testLog = document.getElementById('testLog');
@@ -70,6 +73,7 @@ function preparePreview(file, tiles, editDiv, canvas, previewImage, runBtn, outp
     outputScore.textContent = "";
     tiles.textContent = "";            
     editDiv.style.display = "none";    
+    calculation.style.display = "none";
     //const ctx = canvas.getContext('2d');
     // Clear the entire canvas
     //ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -110,10 +114,11 @@ runBtn.addEventListener('click', async () => {
     const detections = await runBrowserPipeline(previewImage, class_names, "l");       
     // Display your calculated result in the HTML
     const labels = extractLabel(previewImage, detections, class_names2);    
-    tiles1.textContent = JSON.stringify(labels);    
-    editDiv.style.display = 'block';    
-    editTiles1.value = JSON.stringify(labels);
-    
+    tiles1.textContent = JSON.stringify(labels);
+    editTiles1.textContent = tilesFormatText(labels); 
+    tilesTable(1);
+    editDiv.style.display = 'block';      
+    //editTiles1.value = JSON.stringify(labels);    
     outputText.textContent = 'Image scan completed';    
   } catch (err) {
     console.error(err);
@@ -129,8 +134,10 @@ runBtn2.addEventListener('click', async () => {
     // Display your calculated result in the HTML
     const labels = extractLabel(previewImage2, detections, class_names2);    
     tiles2.textContent = JSON.stringify(labels);
+    editTiles2.textContent = tilesFormatText(labels); 
+    tilesTable(2);
     editDiv2.style.display = 'block';    
-    editTiles2.value = JSON.stringify(labels);   
+    //editTiles2.value = JSON.stringify(labels);   
     outputText2.textContent = 'Image scan completed';
     calDiv.style.display = 'block';    
     calBtn.disabled = false; // Enable button 
@@ -166,9 +173,15 @@ editTiles1.addEventListener('input', (event) => {
   tiles1.textContent =  event.target.value;
 });
 
-editTiles2.addEventListener('input', (event) => {
+/* editTiles2.addEventListener('input', (event) => {
   tiles2.textContent =  event.target.value;
 });
+*/
+/*
+tiles2.addEventListener('change', (event) => {
+  editTiles2.textContent =  tilesTable(tiles2.textContent);
+});
+*/
 
 //4. Call calculateScore when the button is clicked
 calBtn.addEventListener('click', async () => {
@@ -182,11 +195,11 @@ calBtn.addEventListener('click', async () => {
     const [valid, resultRule, score] = calculateScore(shownText, hiddenText);    
     if (valid) {
       outputScore.style.color = '#28a745';
-      outputScore.textContent = "calculation completed, total score: " + String(score);
+      outputScore.textContent = "calculation completed. \nTotal score: " + String(score);
       scoreTable(resultRule);
     } else {
       outputScore.style.color = '#d9534f';
-      outputScore.textContent = "calculation failed, check the test log below";
+      outputScore.textContent = "calculation failed. \nCheck the test log below";
       testLog.style.display = 'block';
     }
   } catch (err) {
@@ -354,8 +367,8 @@ function drawDetections(imageSource, detections, classNames = [], section="r") {
   if (section != "r") {
     thisCanvas = canvas;
   }
-  const origWidth = imageSource.naturalWidth || imageSource.videoWidth || imageSource.width;
-  const origHeight = imageSource.naturalHeight || imageSource.videoHeight || imageSource.height;
+  const origWidth = imageSource.width;
+  const origHeight = imageSource.height;
 
   // Match canvas internal resolution to the original image
   thisCanvas.width = origWidth;
@@ -483,6 +496,136 @@ function scoreTable(jsonText) {
 
 }
 
+function tilesFormatText(labels) {
+  const maxCol=6;
+  let myText = "";  
+  let cIndex = 0;  
+  for (const [i, t] of labels.entries()) {  
+    cIndex = i % maxCol;  
+    if (cIndex==0) {
+      myText += '\n' + t;      
+    } else {
+      myText += ',' + t;
+    }    
+  }
+  return myText;
+}
+
+function tilesTable(tile=2) {
+  let labels=[];
+  let tileTable = tbodyTiles2;
+  if (tile == 1) {
+    tileTable = tbodyTiles1;
+    labels = JSON.parse(tiles1.textContent);
+  } else {
+    tileTable = tbodyTiles2;
+    labels = JSON.parse(tiles2.textContent);
+  }
+  const maxCol=6;  
+  let cIndex = 0;
+  let rows= [];
+  let row = [];
+  for (const [i, t] of labels.entries()) {  
+    cIndex = i % maxCol;  
+    if (cIndex==0) {      
+      if (i!=0) {
+        rows.push(row);
+        row=[];
+      }      
+    } 
+    row.push(t);
+  }
+  
+  if (cIndex != (maxCol-1)) {
+    for (let j=cIndex+1; j<maxCol; j+=1) {
+      row.push("");
+    }
+    rows.push(row);
+  }
+  row=[];
+  
+  tileTable.replaceChildren(
+    ...rows.map((row, index) => {      
+      const tr = document.createElement('tr');
+      for(let k=0; k<maxCol; k+=1) {
+        const tdk = document.createElement('td');
+        tdk.textContent= row[k];
+        makeEditableCell(index, tdk, row, k, 'text', tile);
+        tr.append(tdk);
+      }     
+      return tr;      
+    })
+  );
+}
+
+function makeEditableCell(index, td, row, field, type = 'text', tile=2) {
+  td.classList.add('editable');
+  td.title = 'Click to edit';
+
+  td.addEventListener('click', () => {
+    if (td.querySelector('input')) return;
+
+    const input = document.createElement('input');
+    input.type = type;
+    input.value = row[field];
+
+    td.replaceChildren(input);
+    input.focus();
+    input.select();
+
+    let committed = false;
+
+    const commit = () => {
+      if (committed) return;
+      committed = true;
+
+      const rawVal = input.value.trim();
+      if (type === 'number') {
+        const parsed = Number(rawVal);
+        if (rawVal !== '' && !Number.isNaN(parsed)) {
+          row[field] = parsed;
+          saveTiles(index, row, field, tile);
+        }
+      } else if (rawVal !== '') {
+        row[field] = rawVal;
+        saveTiles(index, row, field, tile);
+      }
+      tilesTable(tile);
+    };
+
+    const cancel = () => {
+      if (committed) return;
+      committed = true;
+      tilesTable(tile);
+    };
+
+    input.addEventListener('blur', commit);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') commit();
+      if (e.key === 'Escape') cancel();
+    });
+  });
+}
+
+function saveTiles(index, row, field, tile =2) {    
+  let labels = [];
+  if (tile == 1) {
+    labels = JSON.parse(tiles1.textContent);
+  } else {
+    labels = JSON.parse(tiles2.textContent);
+  }
+  const maxCol=6;
+  let newIndex = index * maxCol + field;
+  labels[newIndex] = row[field];
+  if (tile==1) {
+    tiles1.textContent = JSON.stringify(labels);
+    editTiles1.textContent = tilesFormatText(labels);
+  } else {
+    tiles2.textContent = JSON.stringify(labels);
+    editTiles2.textContent = tilesFormatText(labels);
+  }
+}
+
 
 function calculateScore(shownText, hiddenText) {
 
@@ -515,7 +658,7 @@ function calculateScore(shownText, hiddenText) {
   let noOfGong = allTiles.length - 17;  
   if (noOfGong > 0) {
     if ((leftTiles.length % 3) != noOfGong) {          
-      testLog.textContent += "\nerror number of tiles in shown lists";
+      testLog.textContent += "\nerror number of tiles";
       return [false, "", 0];
     }
   }
@@ -1368,8 +1511,15 @@ function tileParse(resultList, noOfGong, listSeq=[], parseCase="s") {  // case =
       if (c <= 2) {  // possibly a sequence
         //alert('a seq' + t);
         if (parseCase == "s") { // shown tiles, tiles in proper sequence
-          listS.push(thisList.slice(0,3).sort());
-          thisList = thisList.slice(3,);
+          if (thisList[1]==(tType+String(tValue+1)) && thisList[2]==(tType+String(tValue+2))) {  // valid sequence
+            let j = thisList.indexOf(tType + String(tValue+1));
+            let k = thisList.indexOf(tType + String(tValue+2));
+            listS.push(thisList.slice(0,3).sort());
+            thisList = thisList.slice(3,);
+          } else {
+            testLog.textContent += '\nError forming sequence for : ' + t + ' in ' + JSON.stringify(thisList);
+            return [false, listP, listS, remainList];
+          }          
         } else {   // hidden tiles, need to find the next 2 tiles          
           let j = thisList.indexOf(tType + String(tValue+1));
           let k = thisList.indexOf(tType + String(tValue+2));
