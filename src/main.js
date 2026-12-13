@@ -3,6 +3,7 @@ import { InferenceSession, Tensor } from "onnxruntime-web";
 // 1. Grab HTML elements
 // left grid
 const imageInput = document.getElementById('imageInput');
+const galleryInput = document.getElementById('galleryInput');
 const previewImage = document.getElementById('previewImage');
 const runBtn = document.getElementById('runBtn');
 const outputText = document.getElementById('outputText');
@@ -10,6 +11,7 @@ const canvas = document.getElementById('outputCanvas');
 const clearBtn = document.getElementById('clearBtn');
 // right grid
 const imageInput2 = document.getElementById('imageInput2');
+const galleryInput2 = document.getElementById('galleryInput2');
 const previewImage2 = document.getElementById('previewImage2');
 const runBtn2 = document.getElementById('runBtn2');
 const outputText2 = document.getElementById('outputText2');
@@ -26,6 +28,7 @@ const calDiv = document.getElementById('calculation');
 const outputScore = document.getElementById('outputScore');
 const seatInput = document.getElementById('seatInput');
 const roundInput = document.getElementById('roundInput');
+const tbody = document.getElementById('tbody');
 
 const testLog = document.getElementById('testLog');
 //  define some of the constant 
@@ -43,12 +46,29 @@ const class_names = ['1B', '1C', '1D', '1F', '1S', '2B', '2C', '2D', '2F', '2S',
 // corresponding class name used in the app
 const class_names2 = ['bam1', 'crak1', 'dot1', 'flower1', 'season1', 'bam2', 'crak2', 'dot2', 'flower2', 'season2', 'bam3', 'crak3', 'dot3', 'flower3', 'season3', 'bam4',   'crak4', 'dot4', 'flower4', 'season4', 'bam5', 'crak5', 'dot5', 'bam6', 'crak6', 'dot6', 'bam7', 'crak7', 'dot7', 'bam8', 'crak8', 'dot8', 'bam9', 'crak9', 'dot9',   'winde', 'dragong', 'windn', 'dragonr', 'winds', 'dragonw', 'windw']
 
-// 2. Load the selected image into the <img> tag
+// 2. Load the photo/image into the <img> tag
 imageInput.addEventListener('change', (event) => {
   const file = event.target.files[0];
   if (!file) return;
+  preparePreview(file, tiles1, editDiv, canvas, previewImage, runBtn, outputText);
+  clearBtn.disabled = false; // Enable button once image is fully decoded in case it's actually no shown tiles at all    
+});
+
+// 2.1 Load the galary image into the <img> tag
+galleryInput.addEventListener('change', (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  preparePreview(file, tiles1, editDiv, canvas, previewImage, runBtn, outputText);
+  clearBtn.disabled = false; // Enable button once image is fully decoded in case it's actually no shown tiles at all    
+});
+
+function preparePreview(file, tiles, editDiv, canvas, previewImage, runBtn, outputText) {
   // clear previous output
-    tiles1.textContent = "";            
+    testLog.style.display = 'none';  // reset test log
+    testLog.textContent = "";  // reset test log
+    tbody.replaceChildren();   // reset score result table
+    outputScore.textContent = "";
+    tiles.textContent = "";            
     editDiv.style.display = "none";    
     //const ctx = canvas.getContext('2d');
     // Clear the entire canvas
@@ -57,38 +77,29 @@ imageInput.addEventListener('change', (event) => {
     canvas.height=150;
     canvas.style.width=200;   // change display too
     canvas.style.height=150;
-  // display new image
-  previewImage.src = URL.createObjectURL(file);
-  previewImage.style.display = 'block';
-  previewImage.onload = () => {
+    // display new image
+    previewImage.src = URL.createObjectURL(file);
+    previewImage.style.display = 'block';
+    previewImage.onload = () => {
     runBtn.disabled = false; // Enable button once image is fully decoded
-    
-    clearBtn.disabled = false; // Enable button once image is fully decoded in case it's actually no shown tiles at all    
-    outputText.textContent = 'Image ready. Click "Process Image".';
+    outputText.textContent = 'Shown tiles image ready. Click "Process Image".';
   };
-});
+
+}
 
 imageInput2.addEventListener('change', (event) => {
   const file = event.target.files[0];
   if (!file) return;
-  // clear previous output
-    tiles2.textContent = "";
-    editDiv2.style.display = "none";  
-    //const ctx = canvas2.getContext('2d');
-    // Clear the entire canvas
-    //ctx.clearRect(0, 0, canvas.width, canvas.height);
-    canvas2.width=200;  // shrink internal drawing buffer
-    canvas2.height=150;
-    canvas2.style.width=200;   // change display too
-    canvas2.style.height=150;
-  // display new image
-  previewImage2.src = URL.createObjectURL(file);
-  previewImage2.style.display = 'block';
-  previewImage2.onload = () => {
-    runBtn2.disabled = false; // Enable button once image is fully decoded
-    calBtn.disabled = true; // disable calculation until image has been processed
-    outputText2.textContent = 'Image ready. Click "Process Image".';
-  };
+  preparePreview(file, tiles2, editDiv2, canvas2, previewImage2, runBtn2, outputText2);
+  calBtn.disabled = true; // disable calculation until image has been processed  
+});
+
+// 2.1 Load the galary image into the <img> tag
+galleryInput2.addEventListener('change', (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  preparePreview(file, tiles2, editDiv2, canvas2, previewImage2, runBtn2, outputText2);
+  calBtn.disabled = true; // disable calculation until image has been processed   
 });
 
 // 3. Call runBrowserPipeline when the button is clicked
@@ -163,6 +174,7 @@ editTiles2.addEventListener('input', (event) => {
 calBtn.addEventListener('click', async () => {
   try {
     testLog.textContent = '';  // reset test log
+    testLog.style.display = 'none';  // reset test log
     outputScore.style.color = '';
     outputScore.textContent = 'Calculating score...';
     const shownText = tiles1.textContent;
@@ -170,10 +182,12 @@ calBtn.addEventListener('click', async () => {
     const [valid, resultRule, score] = calculateScore(shownText, hiddenText);    
     if (valid) {
       outputScore.style.color = '#28a745';
-      outputScore.textContent = "calculation completed, total score: " + String(score) + "\nscore breakdown: " + resultRule ;
+      outputScore.textContent = "calculation completed, total score: " + String(score);
+      scoreTable(resultRule);
     } else {
       outputScore.style.color = '#d9534f';
-      outputScore.textContent = "calculation failed, score processed so far : " + String(score) + "\nscore breakdown: " + resultRule ;
+      outputScore.textContent = "calculation failed, check the test log below";
+      testLog.style.display = 'block';
     }
   } catch (err) {
     console.error(err);
@@ -400,23 +414,74 @@ function drawDetections(imageSource, detections, classNames = [], section="r") {
 
 function extractLabel(imageSource, detections, classNames = []) {  
 // Loop through each detection and render box + label
-  const values = [];
-  const keys = [];
+  
+//const values = [];
+//  const keys = [];
+  let tiles = []
+  let tile = {};
 
   detections.forEach(({ box, score, classId }) => {
     const [x1, y1, x2, y2] = box;    
     // get label text and x top left x
-    values.push(classNames[classId] ?? `Class ${classId}`);
-    keys.push(x1);    
+    tile['id']= classNames[classId] ?? `Class ${classId}`;
+    tile['x'] = x1;
+    tile['y'] = y1;
+    tiles.push(tile);    
+    tile={};     
   });
 
-  const sortedValues = values
-      .map((value, index) => ({ value, key: keys[index] }))
-      .sort((a, b) => a.key - b.key) 
-      .map(item => item.value);
+  // Example items: [{ id: 1, x: 120, y: 52 }, { id: 2, x: 30, y: 50 }]
+  const rowTolerance = 50; // Pixels of vertical slack to count as the "same row"
 
+  const sorted = [...tiles].sort((a, b) => {
+    // If vertical distance exceeds tolerance, sort top-to-bottom (Y)
+    if (Math.abs(a.y - b.y) > rowTolerance) {
+      return a.y - b.y;
+    }
+    // Otherwise, treat as the same row and sort left-to-right (X)
+    return a.x - b.x;
+  });
+  const sortedValues = sorted.map(item => item.id);
+  
   return sortedValues;
 };
+
+function scoreTable(jsonText) {
+  const rows = JSON.parse(jsonText);
+  
+  let rule={};
+  let ruleList=[];
+  for (const row of rows) {
+    for (const [key, value] of Object.entries(row)) {
+      rule['name'] = key;
+      rule['nameC'] =lookupScoreName(key);
+      rule['score'] = value;
+      ruleList.push(rule);
+      rule={}
+    }
+  }
+
+  tbody.replaceChildren(
+    ...ruleList.map((row) => {      
+      const tr = document.createElement('tr');
+
+      const tdName = document.createElement('td');
+      tdName.textContent = row.name;
+      //makeEditableCell(tdName, row, 'name', 'text');
+
+      const tdNameC = document.createElement('td');
+      tdNameC.textContent = row.nameC;
+
+      const tdScore = document.createElement('td');
+      tdScore.textContent = row.score;
+
+      tr.append(tdName, tdNameC, tdScore);
+      return tr;
+      
+    })
+  );
+
+}
 
 
 function calculateScore(shownText, hiddenText) {
@@ -446,7 +511,16 @@ function calculateScore(shownText, hiddenText) {
   } else {
     allTiles = [...leftTiles, ...hiddenTiles];  
   }
-  
+ 
+  let noOfGong = allTiles.length - 17;  
+  if (noOfGong > 0) {
+    if ((leftTiles.length % 3) != noOfGong) {          
+      testLog.textContent += "\nerror number of tiles in shown lists";
+      return [false, "", 0];
+    }
+  }
+
+
   allTiles.sort();
   
 // init result parameters
@@ -457,7 +531,7 @@ function calculateScore(shownText, hiddenText) {
   let result = "";
   
 // start calculation
-testLog.textContent += '\nstart calculation \nshown tiles:' + shownText + "hidden tiles:" + hiddenText;
+testLog.textContent += '\nstart calculation \nshown tiles:' + shownText + "\nhidden tiles:" + hiddenText;
 
   // find all flowers related rules and clear door
   const [flower_rule, clear_door, no_fs, all8Flowers] = flowerSeason(flowerShow, shownTiles, seat);  // return score for all flowers rule and flag clear door or not 
@@ -467,6 +541,8 @@ testLog.textContent += '\nstart calculation \nshown tiles:' + shownText + "hidde
     result = JSON.stringify(ruleSet);  
     return [true, result, score]; 
   }
+
+
 
   // find all wind and dragon related rules
   const [wind_rule, no_wind] = wind_dragon(winds, dragons, allTiles, seat, round);  // return score for all wind/dragon rules and flag no_wind or not
@@ -1513,6 +1589,23 @@ function lookupScore(rule) {
   }
   // 3. Convert score to an integer (handles both numbers and numeric strings)
   return parseInt(rec.score, 10) || 0;
+};
+
+function lookupScoreName(rule) {
+  // 1. Retrieve and parse the JSON string from localStorage
+  const STORAGE_KEY = 'my_small_table_v1';
+  const rawData = localStorage.getItem(STORAGE_KEY);
+  if (!rawData) {
+    return 0;
+  }
+  const dfRule = JSON.parse(rawData);
+  // 2. Find the matching row 
+  const rec = dfRule.find(row => row['name'] === rule);
+  if (!rec) {
+    return "";
+  }
+  
+  return rec.chi_name;
 };
 
 function flowerSeason(flowerShow, show, seat) {
