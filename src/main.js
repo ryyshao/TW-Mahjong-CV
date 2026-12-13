@@ -82,7 +82,7 @@ function preparePreview(file, tiles, editDiv, canvas, previewImage, runBtn, outp
     previewImage.style.display = 'block';
     previewImage.onload = () => {
     runBtn.disabled = false; // Enable button once image is fully decoded
-    outputText.textContent = 'Shown tiles image ready. Click "Process Image".';
+    outputText.textContent = 'Image ready. Click "Process Image".';
   };
 
 }
@@ -146,7 +146,7 @@ clearBtn.addEventListener('click', async () => {
     previewImage.src = "";
     previewImage.style.display = 'none';
     runBtn.disabled = true;
-    outputText.textContent = 'Upload an image to start....';
+    outputText.textContent = 'Upload an image to start or skip to main tiles';
     tiles1.textContent = "";
     editDiv.style.display = "none";
     //const ctx = canvas.getContext('2d');
