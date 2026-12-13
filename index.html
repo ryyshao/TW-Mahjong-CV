@@ -6,15 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mahjong cv and calculation</title>
     <meta name="description" content="Scan the tiles and get the score.">  
-    <!--
-    <link rel="stylesheet" href="https://www.w3schools.com/w3css/5/w3.css">
-    <link rel="stylesheet" href="https://www.w3schools.com/lib/w3-theme-black.css">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
--->
+    
     <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
@@ -37,7 +29,7 @@
       min-width: 180px;
     }
     table {
-      width: 100%;
+      width: 80%;      
       border-collapse: collapse;
     }
     th, td {
@@ -72,10 +64,10 @@
       background-color: lightgray;
     }
     .list-display {      
-      font-size: 0.65rem;
+      font-size: 0.95rem;
     }
     .highlight {      
-      font-size: 1.5rem;
+      font-size: 1.2rem;
     }
 
    .long-input {
@@ -146,8 +138,16 @@
 
             <div id = "editDiv" align="center" style="display: none;">
 
-            <pre class="list-display" id="tiles1"></pre>   <!--- store the tiles identified -->
-            Something Wrong? Upload a clearer image<br> or <br>edit the tiles in correct order here:<br><input id="editTiles1" class="long-input" type="text" placeholder=""/>
+            <pre id="editTiles1" class="list-display" ></pre>
+            Something wrong? Upload a clearer image<br> or <br>edit the tiles here:<br>
+
+            <pre id="tiles1" style="display:none"></pre>   <!--- store the tiles identified -->
+
+            <table>
+            <thead>            
+            </thead>
+            <tbody id="tbodyTiles1"></tbody>
+            </table>
 
             </div>
             
@@ -187,8 +187,17 @@
 
            <div id = "editDiv2" align="center" style="display: none;">
 
-            <pre class="list-display" id="tiles2"></pre>   <!--- store the tiles identified -->
-            Something Wrong? Upload a clearer image<br> or <br>edit the tiles here:<br><input id="editTiles2" class="long-input" type="text" placeholder=""/>
+            <pre id="editTiles2" class="list-display" ></pre>
+            Something wrong? Upload a clearer image<br> or <br>edit the tiles here:<br>
+
+            <pre id="tiles2" style="display:none"></pre>   <!--- store the tiles identified -->
+
+            <table>
+            <thead>
+            
+            </thead>
+            <tbody id="tbodyTiles2"></tbody>
+            </table>
 
             </div>
 
@@ -219,7 +228,7 @@
           </tr>
         </thead>
         <tbody id="tbody"></tbody>
-      </table>
+        </table>
 
       </div>
 
