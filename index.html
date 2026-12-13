@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mahjong cv and calculation</title>
     <meta name="description" content="Scan the tiles and get the score.">  
+    <!--
     <link rel="stylesheet" href="https://www.w3schools.com/w3css/5/w3.css">
     <link rel="stylesheet" href="https://www.w3schools.com/lib/w3-theme-black.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto">
@@ -13,21 +14,87 @@
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
-
+-->
     <style>
-      .long-input {
-      width: 400px;       /* Fixed width */
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 800px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    .controls {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+    }
+    input, button {
+      padding: 0.45rem 0.7rem;
+      font-size: 0.95rem;
+    }
+    input[type="search"] {
+      flex: 1;
+      min-width: 180px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+    }
+    th {
+      background: #f4f4f4;
+      cursor: pointer;
+      user-select: none;
+    }
+    th:hover {
+      background: #e9e9e9;
+    }
+    td.editable {
+      cursor: pointer;
+    }
+    td.editable:hover {
+      background: #f9fbff;
+    }
+    td input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0.25rem 0.4rem;
+      font: inherit;
+    }
+    pre {
+      border: 1px solid #ddd;
+      padding: 0.5rem 0.75rem;
+      text-align: center;
+      background-color: lightgray;
+    }
+    .list-display {      
+      font-size: 0.65rem;
+    }
+    .highlight {      
+      font-size: 1.5rem;
+    }
+
+   .long-input {
+      width: 800px;       /* Fixed width */
       max-width: 100%;    /* Prevents overflowing on small mobile screens */
       padding: 8px 12px;  /* Adds comfortable inner spacing */
       box-sizing: border-box;
-}
+    }
+    .short-input {
+      width: 40px;       /* Fixed width */      
+      padding: 2px 2px;  /* Adds comfortable inner spacing */
+      box-sizing: border-box;
+    }
     </style>
   
   </head>
-  <body>
-    <div id="app"></div>    
+  <body>      
     
-    <div class="w3-container" style="width:100%" align="center" >     
+    <div style="width:100%" align="center" >     
         
      <br><br>
 
@@ -37,15 +104,27 @@
         <br>
 
         <!-- split screen to left and right -->
-        <div class="w3-grid" style="grid-template-columns:repeat(2,auto)" align="center">
+        <!--<div class="w3-grid" style="grid-template-columns:repeat(2,auto)" align="center">-->
 
           <!-- the left grid -->
           <div>
             <strong>Left (Shown) Tiles</strong><br><br>
               
             <!-- Image upload / mobile camera input -->
-            <input type="file" id="imageInput" accept="image/*" capture="environment"/> 
-            <br /><br />
+            <input type="file" id="imageInput" accept="image/*" capture="environment" style="display: none;"/>
+            <button type="button" onclick="document.getElementById('imageInput').click()">
+            Take Photo
+            </button>
+
+            <!-- Opens gallery / file picker -->
+          <input type="file" id="galleryInput" accept="image/*" style="display: none;" />
+          <button type="button" onclick="document.getElementById('galleryInput').click()">
+            Choose from Photos
+          </button>
+            
+          
+          <br /><br />
+
 
             <!-- Preview image passed into process-->
             <img id="previewImage" style="max-width: 300px; display: none;" />
@@ -53,22 +132,22 @@
             
             <!-- Trigger button -->             
             <button id="runBtn" disabled>Process Image</button>
-             or 
+             
             <!-- clear button -->
              <button id="clearBtn" disabled>Clear File Input</button>
 
             
             <!-- Output display -->
-            <pre id="outputText">Upload an image to start...</pre>
+            <pre id="outputText">Upload an image of the shown tiles or skip to the main tiles if there is not any...</pre>
           
-            <div id="result" class="w3-container" align="center" >     
+            <div id="result" align="center" >     
               <canvas id="outputCanvas" style="max-width: 500px;">Result will be shown here.</canvas>
             </div>
 
-            <div id = "editDiv" class="w3-container" align="center" style="display: none;">
+            <div id = "editDiv" align="center" style="display: none;">
 
-            <pre id="tiles1"></pre>   <!--- store the tiles identified -->
-            Something wrong?Edit the tiles in correct order:<br><input id="editTiles1" class="long-input" type="text" placeholder=""/>
+            <pre class="list-display" id="tiles1"></pre>   <!--- store the tiles identified -->
+            Something Wrong? Upload a clearer image or <br>edit the tiles in correct order here:<br><input id="editTiles1" class="long-input" type="text" placeholder=""/>
 
             </div>
             
@@ -76,11 +155,21 @@
           </div>
 
            <!-- the right grid -->          
-          <div><strong>Middle (Hidden) Tiles (last piece at the rightmost)</strong><br><br>
+          <div><strong>Main (Hidden) Tiles <br>(*place the last piece at the rightmost*)</strong><br><br>
           
-            <!-- Image upload / mobile camera input -->
-          <input type="file" id="imageInput2" accept="image/*" capture="environment"/> 
-          <br /><br />
+          <!-- Image upload / mobile camera input -->
+            <input type="file" id="imageInput2" accept="image/*" capture="environment" style="display: none;"/>
+            <button type="button" onclick="document.getElementById('imageInput2').click()">
+            Take Photo
+            </button>
+
+            <!-- Opens gallery / file picker -->
+          <input type="file" id="galleryInput2" accept="image/*" style="display: none;" />
+          <button type="button" onclick="document.getElementById('galleryInput2').click()">
+            Choose from Photos
+          </button>
+
+          <br><br>
 
           <!-- Preview image passed into process-->
           <img id="previewImage2" style="max-width: 300px; display: none;" />
@@ -90,47 +179,53 @@
           <button id="runBtn2" disabled>Process Image</button>
 
           <!-- Output display -->
-          <pre id="outputText2">Upload an image to start...</pre>
+          <pre id="outputText2">Upload an image of the hidden tiles with the last piece of tiles at the rightmost position...</pre>
         
-          <div id="result2" class="w3-container" align="center"  >     
+          <div id="result2" align="center"  >     
             <canvas id="outputCanvas2" style="max-width: 500px;">Result will be shown here.</canvas>
           </div>
 
-           <div id = "editDiv2" class="w3-container" align="center" style="display: none;">
+           <div id = "editDiv2" align="center" style="display: none;">
 
-            <pre id="tiles2"></pre>   <!--- store the tiles identified -->
-            Something wrong?Edit the tiles:<br><input id="editTiles2" class="long-input" type="text" placeholder=""/>
+            <pre class="list-display" id="tiles2"></pre>   <!--- store the tiles identified -->
+            Something Wrong? Upload a clearer image or <br>edit the tiles here:<br><input id="editTiles2" class="long-input" type="text" placeholder=""/>
 
             </div>
 
         </div>
 
-      </div>
+      <!--</div>-->
 
     <!-- split screen end-->
-
-      
-      
-
-      
-
-      <div id="calculation" class="w3-container" align="center" style="display: none;" >
+      <br><br>
+      <div id="calculation" align="center" style="display: none;" >
         
-        Enter the seat number (1,2,3,or 4) : <input type="number" id="seatInput" min="1" max="4" value = "1" step="1"/>
-        Enter the round playing now (e,s,w,n): <input type="text" id="roundInput" maxlength="1" value = "e" pattern="[EeSsWwNn]" 
+        Enter the seat number (1,2,3,or 4) : <input class="short-input" type="number" id="seatInput" min="1" max="4" value = "1" step="1"/>
+          and the round playing now (e,s,w,n): <input class="short-input" type="text" id="roundInput" maxlength="1" value = "e" pattern="[EeSsWwNn]" 
           placeholder="(e,s,w,or n)" oninput="this.value = this.value.replace(/[^EeSsWwNn]/g, '').toLowerCase();"/>
-        <br>
+        <br><br>
         <!-- Trigger button -->
         <button id="calBtn" disabled>calculate score</button>
 
         <!-- Output display -->
-        <pre id="outputScore"></pre>
+        <pre class="highlight" id="outputScore"></pre>
+
+        <table>
+        <thead>
+          <tr>            
+            <th data-col="name">Name</th>
+            <th data-col="chi_name">Chinese Name</th>
+            <th data-col="score" style="width: 110px;">Score</th>            
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
 
       </div>
 
       <div>
-
-        <pre id="testLog"  style="display: none;"> </pre>
+        <pre id="testLog" style="display: none;"> </pre>
+        <!--<pre id="testLog"  style="display: none;"> </pre>-->
       </div>
       
 
@@ -141,6 +236,6 @@
 
   </body>
 
-  <footer class="w3-container" style="width:90%" align="center"><a href="ruleTable.html">Go to Rule Table Page</a></footer>
+  <footer style="width:100%" align="center"><a href="ruleTable.html">Go to Rule Table Page</a></footer>
 </html>
 
