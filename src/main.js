@@ -1521,12 +1521,12 @@ function tileParse(resultList, noOfGong, listSeq=[], parseCase="s") {  // case =
         newGong = 0;
       }
       let c = thisList.filter(item => item == t).length;  // count number of occurrances of this tile
+      let tmp=[];
       if (c <= 2) {  // possibly a sequence
         //alert('a seq' + t);
         if (parseCase == "s") { // shown tiles, tiles in proper sequence
-          if (thisList[1]==(tType+String(tValue+1)) && thisList[2]==(tType+String(tValue+2))) {  // valid sequence
-            let j = thisList.indexOf(tType + String(tValue+1));
-            let k = thisList.indexOf(tType + String(tValue+2));
+          tmp = thisList.slice(0,3).sort();
+          if (checkConnect2(tmp)) {  // valid sequence            
             listS.push(thisList.slice(0,3).sort());
             thisList = thisList.slice(3,);
           } else {
@@ -2328,6 +2328,20 @@ function checkConnect(tileValues) {    // input is a list of 3 numbers
   for (let i = 0; i < 2; i += 1) {
     diff = tileValues[i+1] - tileValues[i];
     if (diff > 1) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function checkConnect2(tiles) {    // input is a list of 3 tiles sorted
+  let diff = 0;
+  for (let i = 0; i < 2; i += 1) {
+    if (tiles[i].slice(0,-1) != tiles[i+1].slice(0,-1)) {
+      return false;
+    }
+    diff = Number(tiles[i+1].slice(-1)) - Number(tiles[i].slice(-1));    
+    if (diff != 1) {
       return false;
     }
   }
