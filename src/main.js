@@ -43,6 +43,9 @@ const seasons = ['season1', 'season2', 'season3', 'season4'];
 const one_nine = ['bam1','bam9','crak1','crak9','dot1','dot9'];
 const type_list = ['bam', 'crak', 'dot'];
 
+// define edit tile table number of columns 
+const maxCol = 5;
+
 // define model classes
 // class name out put from model
 const class_names = ['1B', '1C', '1D', '1F', '1S', '2B', '2C', '2D', '2F', '2S', '3B', '3C', '3D', '3F', '3S', '4B', '4C', '4D', '4F', '4S', '5B', '5C', '5D', '6B', '6C', '6D', '7B', '7C', '7D', '8B', '8C', '8D', '9B', '9C', '9D', 'EW', 'GD', 'NW', 'RD', 'SW', 'WD', 'WW']
@@ -117,7 +120,11 @@ runBtn.addEventListener('click', async () => {
     tiles1.textContent = JSON.stringify(labels);
     editTiles1.textContent = tilesFormatText(labels); 
     tilesTable(1);
-    editDiv.style.display = 'block';      
+    editDiv.style.display = 'block';
+    if (tiles2.textContent != "") {
+      calDiv.style.display = 'block';    
+      calBtn.disabled = false; // Enable button 
+    }
     //editTiles1.value = JSON.stringify(labels);    
     outputText.textContent = 'Image scan completed';    
   } catch (err) {
@@ -497,7 +504,7 @@ function scoreTable(jsonText) {
 }
 
 function tilesFormatText(labels) {
-  const maxCol=6;
+  //const maxCol=5;
   let myText = "";  
   let cIndex = 0;  
   for (const [i, t] of labels.entries()) {  
@@ -521,12 +528,13 @@ function tilesTable(tile=2) {
     tileTable = tbodyTiles2;
     labels = JSON.parse(tiles2.textContent);
   }
-  const maxCol=6;  
+  //const maxCol=5;  
+    
   let cIndex = 0;
   let rows= [];
   let row = [];
   for (const [i, t] of labels.entries()) {  
-    cIndex = i % maxCol;  
+    cIndex = i % maxCol;      
     if (cIndex==0) {      
       if (i!=0) {
         rows.push(row);
@@ -536,7 +544,7 @@ function tilesTable(tile=2) {
     row.push(t);
   }
   
-  if (cIndex != (maxCol-1)) {
+  if (row.length != 0) {
     for (let j=cIndex+1; j<maxCol; j+=1) {
       row.push("");
     }
@@ -546,9 +554,9 @@ function tilesTable(tile=2) {
   
   tileTable.replaceChildren(
     ...rows.map((row, index) => {      
-      const tr = document.createElement('tr');
+      const tr = document.createElement('tr');      
       for(let k=0; k<maxCol; k+=1) {
-        const tdk = document.createElement('td');
+        const tdk = document.createElement('td');        
         tdk.textContent= row[k];
         makeEditableCell(index, tdk, row, k, 'text', tile);
         tr.append(tdk);
@@ -587,7 +595,7 @@ function makeEditableCell(index, td, row, field, type = 'text', tile=2) {
           saveTiles(index, row, field, tile);
         }
       } else if (rawVal !== '') {
-        row[field] = rawVal;
+        row[field] = rawVal.toLowerCase();
         saveTiles(index, row, field, tile);
       }
       tilesTable(tile);
@@ -614,7 +622,7 @@ function saveTiles(index, row, field, tile =2) {
   } else {
     labels = JSON.parse(tiles2.textContent);
   }
-  const maxCol=6;
+  //const maxCol=5;
   let newIndex = index * maxCol + field;
   labels[newIndex] = row[field];
   if (tile==1) {
@@ -1454,7 +1462,12 @@ function checkSingleLastPiece(lastPiece, listS_h, eyeTile) {
   //  return true;
   //}
   if (lastPiece.slice(0,-1) == 'wind' || lastPiece.slice(0,-1) == 'dragon') {
-    return [false, false];
+    if (lastPiece==eyeTile) {
+      return [true, false];
+    } else {
+      return [false, false];
+    }
+    
   }
   let dokdok = false;
   let halfdok = false;
